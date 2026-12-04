@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+/storage/logs/*
+/storage/sessions/*
+/storage/cache/*
+!/storage/*/.gitkeep
+/.idea
+/.vscode

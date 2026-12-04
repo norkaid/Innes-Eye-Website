@@ -1,0 +1,95 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Runs the tests:  php bin/test [filter]
+ * Uses the database named in DB_TEST_DATABASE (default: DB_DATABASE + "_test"), which is
+ * emptied and rebuilt first. Never point it at a database with real data.
+ *   php bin/test               all tests
+ *   php bin/test Appointment   only test classes or methods whose name contains "Appointment"
+ */
+
+putenv('APP_ENV=testing');
+require __DIR__.'/../app/bootstrap.php';
+
+use App\Core\Config;
+use App\Core\DB;
+use App\Core\Migrator;
+
+$testDb = env('DB_TEST_DATABASE', config('database.database').'_test');
+if ($testDb === config('database.database')) {
+    fwrite(STDERR, "DB_TEST_DATABASE must differ from DB_DATABASE.\n");
+    exit(1);
+}
+Config::set('database.database', $testDb);
+Config::set('app.env', 'testing');
+Config::set('app.debug', false);
+Config::set('app.url', 'http://localhost');
+if (! config('app.key')) {
+    Config::set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
+}
+
+// Create the test database if needed, then rebuild its tables.
+$c = config('database');
+$pdo = new PDO($c['socket'] ? "mysql:unix_socket={$c['socket']}" : "mysql:host={$c['host']};port={$c['port']}", (string) $c['username'], (string) $c['password']);
+$pdo->exec('CREATE DATABASE IF NOT EXISTS `'.str_replace('`', '', $testDb).'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+DB::setPdo(null);
+Migrator::dropAll();
+Migrator::migrate();
+
+$filter = $argv[1] ?? null;
+$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(BASE_PATH.'/tests'));
+$classes = [];
+foreach ($files as $file) {
+    if (str_ends_with($file->getFilename(), 'Test.php')) {
+        $relative = substr($file->getPathname(), strlen(BASE_PATH.'/tests/'), -4);
+        $classes[] = 'Tests\\'.str_replace('/', '\\', $relative);
+    }
+}
+sort($classes);
+
+$passed = $failed = $assertions = 0;
+$failures = [];
+$start = microtime(true);
+foreach ($classes as $class) {
+    $methods = array_filter(get_class_methods($class), fn ($m) => str_starts_with($m, 'test'));
+    foreach ($methods as $method) {
+        if ($filter && ! str_contains($class.'::'.$method, $filter)) {
+            continue;
+        }
+        $test = new $class();
+        try {
+            $test->setUp();
+            $test->{$method}();
+            if ($test->assertions === 0) {
+                throw new Tests\AssertionFailed('Test made no assertions.');
+            }
+            $passed++;
+            echo '.';
+        } catch (Throwable $e) {
+            $failed++;
+            echo 'F';
+            $where = $e instanceof Tests\AssertionFailed ? '' : ' ('.get_class($e).' in '.str_replace(BASE_PATH.'/', '', $e->getFile()).':'.$e->getLine().')';
+            $trace = '';
+            foreach ($e->getTrace() as $frame) {
+                if (isset($frame['file']) && str_contains($frame['file'], '/tests/') && ! str_contains($frame['file'], 'TestCase.php') && ! str_contains($frame['file'], 'TestResponse.php')) {
+                    $trace = ' at '.str_replace(BASE_PATH.'/', '', $frame['file']).':'.$frame['line'];
+                    break;
+                }
+            }
+            $failures[] = "{$class}::{$method}{$trace}\n  ".$e->getMessage().$where;
+        } finally {
+            $assertions += $test->assertions;
+            try {
+                $test->tearDown();
+            } catch (Throwable) {
+            }
+        }
+    }
+}
+echo "\n\n";
+foreach ($failures as $i => $f) {
+    echo ($i + 1).') '.$f."\n\n";
+}
+printf("%s: %d passed, %d failed, %d assertions (%.1fs)\n", $failed ? 'FAILED' : 'OK', $passed, $failed, $assertions, microtime(true) - $start);
+exit($failed ? 1 : 0);

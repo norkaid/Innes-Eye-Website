@@ -1,0 +1,39 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Command-line tool:  php bin/innes <command> [arguments] [--options]
+ * Run without a command to list them.
+ */
+
+require __DIR__.'/../app/bootstrap.php';
+
+$commands = [];
+foreach (glob(BASE_PATH.'/app/Console/Commands/*.php') ?: [] as $file) {
+    $class = 'App\\Console\\Commands\\'.basename($file, '.php');
+    $command = new $class();
+    $commands[$command->name] = $command;
+}
+ksort($commands);
+
+$name = $argv[1] ?? null;
+if ($name === null || ! isset($commands[$name])) {
+    if ($name !== null && ! in_array($name, ['list', 'help', '--help'], true)) {
+        fwrite(STDERR, "Unknown command: {$name}\n\n");
+    }
+    echo "Usage: php bin/innes <command>\n\nCommands:\n";
+    foreach ($commands as $c) {
+        printf("  %-26s %s\n", $c->name, $c->description);
+    }
+    exit($name === null || in_array($name, ['list', 'help', '--help'], true) ? 0 : 1);
+}
+
+try {
+    exit($commands[$name]->run(array_slice($argv, 2)));
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Error: '.$e->getMessage().PHP_EOL);
+    if (config('app.debug')) {
+        fwrite(STDERR, $e->getTraceAsString().PHP_EOL);
+    }
+    exit(1);
+}
