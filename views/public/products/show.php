@@ -19,7 +19,6 @@ $main = picture($product->image_path, $product->name, 'frames', $product->id);
 // Lifestyle pictures: royalty-free stock photos, only when stock media is switched on.
 $lifestyle = array_values(array_filter([stock_photo('people', $product->id), stock_photo('store', $product->id)]));
 $isLens = $category->slug === 'lenses' || str_contains(strtolower((string) $category->name), 'lens');
-$deliveryOn = app(App\Services\ShopService::class)->deliveryEnabled();
 $status = $product->availability_status instanceof BackedEnum ? $product->availability_status : null;
 $chip = $status ? ['teal' => ' ie-chip--ok', 'amber' => ' ie-chip--warn'][$status->tone()] ?? '' : '';
 
@@ -100,7 +99,7 @@ $stripSeconds = max(20, count($stripSet) * 4);
                 <div class="ie-tabs" role="tablist" aria-label="Product information">
                     <button type="button" role="tab" id="tab-details" aria-controls="panel-details" :aria-selected="(tab === 'details').toString()" aria-selected="true" @click="tab = 'details'">Details</button>
                     <button type="button" role="tab" id="tab-lenses" aria-controls="panel-lenses" :aria-selected="(tab === 'lenses').toString()" aria-selected="false" @click="tab = 'lenses'">Lenses &amp; prescription</button>
-                    <button type="button" role="tab" id="tab-pickup" aria-controls="panel-pickup" :aria-selected="(tab === 'pickup').toString()" aria-selected="false" @click="tab = 'pickup'">Pickup &amp; delivery</button>
+                    <button type="button" role="tab" id="tab-pickup" aria-controls="panel-pickup" :aria-selected="(tab === 'pickup').toString()" aria-selected="false" @click="tab = 'pickup'">Pickup</button>
                 </div>
                 <div class="ie-tabpanel" role="tabpanel" id="panel-details" aria-labelledby="tab-details" x-show="tab === 'details'">
                     <?php if ($product->description): ?>
@@ -120,7 +119,7 @@ $stripSeconds = max(20, count($stripSet) * 4);
                 </div>
                 <div class="ie-tabpanel" role="tabpanel" id="panel-pickup" aria-labelledby="tab-pickup" x-show="tab === 'pickup'" x-cloak>
                     <?php if ($showCart): ?>
-                        <p>Pay securely online by card or mobile money, then <?= $deliveryOn ? 'collect in branch or have it delivered' : 'collect in branch' ?>.</p>
+                        <p>Pay securely online by card or mobile money, then collect your order from the branch you choose at checkout. We will let you know when it is ready.</p>
                     <?php else: ?>
                         <p>Availability is not guaranteed and may vary by branch. We will confirm when we reply to your enquiry.</p>
                     <?php endif ?>

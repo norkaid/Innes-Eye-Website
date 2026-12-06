@@ -38,12 +38,13 @@ class ShopService
 
     public function pickupEnabled(): bool
     {
-        return $this->settings->bool('shop_pickup_enabled');
+        return true; // online orders are always collected from a branch
     }
 
+    /** Delivery is not offered: every online order is collected from a branch. Older delivery orders still display. */
     public function deliveryEnabled(): bool
     {
-        return $this->settings->bool('shop_delivery_enabled');
+        return false;
     }
 
     public function deliveryFee(): float
@@ -54,10 +55,7 @@ class ShopService
     /** @return array<string,string> */
     public function fulfilmentOptions(): array
     {
-        return array_filter([
-            'pickup' => $this->pickupEnabled() ? 'Collect from a branch (free)' : null,
-            'delivery' => $this->deliveryEnabled() ? 'Delivery'.($this->deliveryFee() > 0 ? ' (GH₵ '.number_format($this->deliveryFee(), 2).')' : '') : null,
-        ]);
+        return ['pickup' => 'Collect from a branch (free)'];
     }
 
     public static function money(float|string|null $amount): string

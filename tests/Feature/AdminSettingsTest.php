@@ -23,8 +23,10 @@ class AdminSettingsTest extends TestCase
         $this->actingAs($super)->put('/admin/settings', ['section' => 'system', 'booking_lead_time_hours' => 2, 'booking_window_days' => 30, 'slot_duration_minutes' => 15, 'slot_capacity' => 2, 'cancellation_cutoff_hours' => 12, 'notify_customer_emails' => '0'])->assertSessionHasNoErrors();
         $this->assertSame(15, app(Settings::class)->int('slot_duration_minutes'));
         $this->assertFalse(app(Settings::class)->bool('notify_customer_emails'));
+        // Delivery cannot be switched on: the shop is pickup only.
+        $this->actingAs($super)->get('/admin/settings')->assertSee('Pickup only')->assertDontSee('Offer delivery');
         $this->actingAs($super)->put('/admin/settings', ['section' => 'shop', 'shop_delivery_enabled' => '1', 'shop_delivery_fee' => '25'])->assertSessionHasNoErrors();
-        $this->assertTrue(app(Settings::class)->bool('shop_delivery_enabled'));
+        $this->assertFalse(app(Settings::class)->bool('shop_delivery_enabled'));
 
         $this->actingAs($this->staff('content-manager'))->get('/admin/settings')->assertForbidden();
     }

@@ -54,14 +54,8 @@ class SettingsController
         }
 
         if ($section === 'shop') {
-            $data = validate($request, [
-                'shop_delivery_fee' => ['nullable', 'numeric', 'min:0', 'max:10000'],
-                'shop_delivery_note' => ['nullable', 'string', 'max:300'],
-            ]);
-            $data['shop_pickup_enabled'] = $request->boolean('shop_pickup_enabled');
-            $data['shop_delivery_enabled'] = $request->boolean('shop_delivery_enabled');
-            $data['shop_delivery_fee'] = round((float) ($data['shop_delivery_fee'] ?? 0), 2);
-            $settings->put(array_intersect_key($data, array_flip(Settings::SHOP_KEYS)));
+            // Online orders are collected from a branch only; delivery is not offered.
+            $settings->put(['shop_pickup_enabled' => true, 'shop_delivery_enabled' => false]);
             $audit->log('settings.updated', null, ['section' => 'shop']);
 
             return redirect_route('admin.settings.edit')->with('success', 'Shop settings saved.');

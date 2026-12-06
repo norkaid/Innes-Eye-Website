@@ -62,7 +62,7 @@ $itemCount = array_sum(array_map(fn ($l) => (int) $l['quantity'], $lines));
                 <h2 id="summary-heading">Summary</h2>
                 <table class="ie-rows ie-rows--compact">
                     <tr><th scope="row">Subtotal</th><td class="ie-right"><?= e(ShopService::money($subtotal)) ?></td></tr>
-                    <tr><th scope="row">Pickup or delivery</th><td class="ie-right ie-muted">At checkout</td></tr>
+                    <tr><th scope="row">Pickup</th><td class="ie-right ie-muted">Free, from a branch</td></tr>
                 </table>
                 <p class="ie-small ie-muted" style="margin-top:14px">Delivery or pickup is chosen at checkout.</p>
                 <div class="ie-stack" style="--ie-stack:10px;margin-top:20px">

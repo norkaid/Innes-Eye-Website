@@ -19,6 +19,7 @@ class ShopPagesTest extends TestCase
         Config::set('services.paystack.secret_key', 'sk_test_x');
         Config::set('services.paystack.base_url', 'https://api.paystack.test');
         Http::fake(['api.paystack.test/*' => ['status' => true, 'data' => ['status' => 'abandoned']]]);
+        // An old "delivery on" setting is ignored: online orders are pickup only.
         app(Settings::class)->put(['shop_delivery_enabled' => true, 'shop_delivery_fee' => 25, 'shop_delivery_note' => 'Accra only']);
         $this->get('/cart')->assertOk()->assertSee('Your cart is empty');
         $this->get('/checkout')->assertRedirect('/cart');
@@ -26,7 +27,7 @@ class ShopPagesTest extends TestCase
         $this->post('/cart', ['product_id' => $p->id, 'quantity' => 2]);
         $this->get('/cart')->assertOk()->assertSee('GH₵ 198.00');
         $this->patch('/cart', ['quantities' => [$p->id => 3]])->assertRedirect('/cart');
-        $this->get('/checkout')->assertOk()->assertSee('Accra only')->assertSee('GH₵ 297.00')->assertSee('GH₵ 322.00');
+        $this->get('/checkout')->assertOk()->assertSee('GH₵ 297.00')->assertSee('Collect from')->assertDontSee('Accra only')->assertDontSee('GH₵ 322.00')->assertDontSee('Delivery address');
         $this->delete('/cart/'.$p->id)->assertRedirect('/cart');
         $this->get('/cart')->assertOk()->assertSee('Your cart is empty');
 

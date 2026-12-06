@@ -203,16 +203,14 @@ class PaymentsTest extends TestCase
         $this->assertDatabaseCount('innes_orders', 0);
     }
 
-    public function test_delivery_fee_is_added_when_delivery_is_enabled(): void
+    public function test_delivery_is_never_accepted_even_if_an_old_setting_turns_it_on(): void
     {
         $this->fakePaystack();
         app(Settings::class)->put(['shop_delivery_enabled' => true, 'shop_delivery_fee' => 25]);
         $product = $this->product();
         $this->post('/cart', ['product_id' => $product->id]);
-        $this->checkout(['fulfilment' => 'delivery', 'delivery_address' => '1 Ring Road, Accra'])->assertSessionHasNoErrors();
-        $order = $this->soleOrder();
-        $this->assertSame('275.00', $order->getRaw('total'));
-        $this->assertNull($order->pickup_branch_id);
+        $this->checkout(['fulfilment' => 'delivery', 'delivery_address' => '1 Ring Road, Accra'])->assertSessionHasErrors('fulfilment');
+        $this->assertDatabaseCount('innes_orders', 0);
     }
 
     public function test_order_page_requires_a_valid_signed_link(): void

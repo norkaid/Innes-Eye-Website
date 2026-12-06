@@ -90,13 +90,7 @@ $user = auth_user();
             <?php else: ?>
                 <p class="text-sm">Online payments are handled by Paystack (<?= $paystack->isTestMode() ? 'test mode – no real money' : 'live mode' ?>). Products are sold online when "Sell online" is ticked on the product; appointment fees are set on each service.</p>
             <?php endif ?>
-            <div class="grid gap-5 sm:grid-cols-2">
-                <?= component('components/form/checkbox', ['name' => 'shop_pickup_enabled', 'label' => 'Customers can collect orders from a branch', 'checked' => $bool('shop_pickup_enabled')]) ?>
-                <?= component('components/form/checkbox', ['name' => 'shop_delivery_enabled', 'label' => 'Offer delivery', 'checked' => $bool('shop_delivery_enabled')]) ?>
-                <?= component('components/form/input', ['name' => 'shop_delivery_fee', 'type' => 'number', 'attrs' => 'step="0.01" min="0"', 'label' => 'Delivery fee (GH₵)', 'value' => $values['shop_delivery_fee'] ?? null]) ?>
-                <?= component('components/form/input', ['name' => 'shop_delivery_note', 'label' => 'Delivery note shown at checkout', 'value' => $values['shop_delivery_note'] ?? null, 'hint' => 'e.g. areas covered and delivery times.']) ?>
-            </div>
-            <button class="btn-primary" type="submit">Save shop settings</button>
+            <p class="text-sm"><strong>Pickup only:</strong> customers pay online and collect their order from the branch they choose at checkout. Delivery is not offered.</p>
         </form>
     <?php endif ?>
 

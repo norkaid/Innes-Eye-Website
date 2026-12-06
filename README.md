@@ -66,9 +66,17 @@ Emails and text messages are not sent on a PC: they are written to `storage/logs
 
 - **Public website:** home, about, services, frames & lenses catalogue, branches, eye-health articles,
   contact form, privacy notice, sitemap and SEO tags.
+  - Products and services are paginated (Previous, page numbers, Next); page links keep the chosen filters.
+  - Each product page shows the product, then a strip of the other products that scrolls by itself from
+    left to right (it pauses on hover).
+  - Eye-health articles have their own black design; the header and the green footer are the same on every page.
+  - Every password box has an eye button to show or hide what was typed.
 - **Appointment requests:** only genuinely free times are offered; a deposit (default 30% of GH₵ 500) is paid on
   Paystack; every request starts as *pending* until staff confirm it; customers choose SMS and/or email updates.
-- **Online shop:** cart, pickup or delivery, Paystack card and mobile-money payment, stock tracking, order status updates.
+  Submitting the same request twice (double click, back button) does not create duplicates.
+- **Online shop:** cart, **pickup from a branch only** (delivery is not offered), Paystack card and mobile-money
+  payment, stock tracking. Customers get an SMS and email when staff mark an order as being prepared, ready to
+  collect, completed or cancelled.
 - **Customer accounts** (optional, `FEATURE_CUSTOMER_ACCOUNTS`): own appointments, orders, enquiries and notifications.
 - **Staff dashboard** (`/admin`): appointments, enquiries, orders, payments, customers, services, products,
   categories, branches, articles, team profiles, media library, staff & roles, settings, reports, activity log,
@@ -85,6 +93,19 @@ Emails and text messages are not sent on a PC: they are written to `storage/logs
 | Customer | Own profile, requests, orders and enquiries |
 
 Permissions are defined in `config/innes.php` and checked on every route and action.
+
+### Adding products
+
+In **Admin → Products → New product**, "Published in the catalogue" is ticked by default, so a saved product
+appears on the website straight away. Untick it to save a draft that only staff can see; the message after
+saving says which happened. For a sharp product page, upload a photo at least 1500 px wide on a plain light
+background. A product shows in the shop only when it is published, has a price and "Sell online" is ticked.
+
+### Articles
+
+Articles are written in **Admin → Articles** using simple Markdown (headings, paragraphs, bold, lists, links)
+and published by a Content Manager, Administrator or Super Admin. Give each article its own photo; without one, a stock
+eye-care photo is shown. Have health content reviewed by one of the centre's optometrists before publishing.
 
 ## Payments (Paystack)
 
@@ -129,13 +150,26 @@ Upload pictures in **Admin → Media library** (JPG, PNG or WebP up to 10 MB). T
 
 Back up the MySQL database daily (phpMyAdmin → Export, or `mysqldump`) and keep a private copy of `.env`.
 
+## Hosting notes
+
+- **Shared database:** the shop tables are named `innes_products` and `innes_orders`, so the site can share a
+  MySQL database with another application that already has `products` or `orders` tables. Existing
+  installations are renamed by `database/migrations/2026_12_05_000001_prefix_products_orders.sql` when you run
+  `php bin/innes migrate`.
+- **Sub-folder installs:** if the site lives in a sub-folder (for example `https://host/~user/innes/`), set
+  `APP_URL` to that full address and set `RewriteBase` in `public/.htaccess` to the same path.
+- **`.env` permissions:** the web server must be able to read `.env` (for example `chmod 644 .env` when the web
+  server runs as a different user). If it cannot, the site falls back to default settings and shows an error page.
+- Keep the application folder outside the web root and point the web root (or a symbolic link) at `public/`.
+- Never commit `.env` or files holding server or staff passwords.
+
 ## Decisions still needed from the business
 
 - Verified branch details, opening hours and services per branch
 - Approved service descriptions, products, prices and article content (with clinical review)
 - Booking rules: slot length, capacity, minimum notice, booking window, cancellation cut-off
 - Whether customer accounts are wanted
-- Shop: prices, stock, delivery options, returns/refund policy, prescription checks; deposit refund policy
-- SMS provider and approved sender ID; email mailbox; staff alert address
+- Shop: prices, stock, returns/refund policy, prescription checks; deposit refund policy
+- SMS sender ID approved by Arkesel; email mailbox (for Gmail, an App Password) so password-reset emails are sent; staff alert address
 - Logo, photography, company history, mission, vision, values and team profiles (with consent)
 - Privacy notice review against Ghana's Data Protection Act, 2012 (Act 843), and a data-retention period
