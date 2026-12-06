@@ -1,7 +1,6 @@
 <?php
 /**
- * Product listing (Warby Parker style): plain heading, sticky filter sidebar, grid of product cards with one
- * editorial tile after the first row.
+ * Product listing (Warby Parker style): plain heading, sticky filter sidebar, grid of product cards.
  *
  * @var App\Core\Paginator $products @var list<App\Models\ProductCategory> $categories
  * @var ?App\Models\ProductCategory $category @var string $q
@@ -15,7 +14,6 @@ foreach ($categories as $c) {
     $allCount += (int) $c->products_count;
 }
 $shopOn = app(App\Services\ShopService::class)->enabled();
-$editorialPic = stock_photo('people', 1);
 ?>
 <section class="ie-pagehead">
     <div class="ie-container">
@@ -77,19 +75,8 @@ $editorialPic = stock_photo('people', 1);
 
             <?php if (! $products->isEmpty()): ?>
                 <div class="ie-pgrid">
-                    <?php $i = 0; foreach ($products as $product): $i++; ?>
+                    <?php foreach ($products as $product): ?>
                         <?= component('components/product-card', ['product' => $product]) ?>
-                        <?php if ($i === 3 && count($products) >= 3): ?>
-                            <aside class="ie-editorial" aria-label="Book an eye test">
-                                <?php if ($editorialPic): ?><?= img_tag($editorialPic, '', '(min-width: 1180px) 60vw, 100vw') ?><?php endif ?>
-                                <div>
-                                    <p class="ie-eyebrow ie-eyebrow--light">Eye tests</p>
-                                    <h2 class="ie-h3" style="margin-top:14px">New frames start with a clear prescription.</h2>
-                                    <p style="margin-top:10px;color:rgba(255,255,255,.82)">Book an eye test with our optometrists before you choose.</p>
-                                    <a href="<?= e(route('appointments.create')) ?>" class="ie-btn ie-btn--light">Book an eye test <?= $arrow ?></a>
-                                </div>
-                            </aside>
-                        <?php endif ?>
                     <?php endforeach ?>
                 </div>
                 <?= $products->links() ?>

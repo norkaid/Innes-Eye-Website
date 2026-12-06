@@ -47,7 +47,7 @@ $chip = function ($status): string {
         <div class="ie-panel ie-done__block">
             <h2 class="ie-h4">Pay your deposit: <?= e(ShopService::money($appointment->amount_due)) ?></h2>
             <p class="ie-small ie-muted" style="margin-top:6px">Pay securely by card or mobile money on Paystack's page. Our team reviews requests once the deposit is paid.</p>
-            <form method="POST" action="<?= e(signed_route('appointments.pay.start', $appointment->reference_code)) ?>" style="margin-top:18px"><?= csrf_field() ?><button class="ie-btn ie-btn--accent ie-btn--block ie-btn--lg" type="submit"><?= icon('card', 'h-4 w-4') ?> Pay deposit with Paystack</button></form>
+            <form method="POST" action="<?= e(signed_route('appointments.pay.start', $appointment->reference_code)) ?>" style="margin-top:18px" data-once data-once-label="Opening payment page…"><?= csrf_field() ?><button class="ie-btn ie-btn--accent ie-btn--block ie-btn--lg" type="submit"><?= icon('card', 'h-4 w-4') ?> Pay deposit with Paystack</button></form>
         </div>
     <?php elseif ($appointment->payment_status === PaymentStatus::Paid): ?>
         <div class="ie-note ie-note--accent ie-done__block" role="status">

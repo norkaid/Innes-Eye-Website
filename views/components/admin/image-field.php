@@ -1,12 +1,13 @@
 <?php
 /**
  * Image upload / media-library picker for content forms.
- * Data: $name ('image'), $label ('Image'), $current (stored path or null), $folder ('general').
+ * Data: $name ('image'), $label ('Image'), $current (stored path or null), $folder ('general').  $tip: optional extra advice shown in the hint.
  */
 $name ??= 'image';
 $label ??= 'Image';
 $current ??= null;
 $folder ??= 'general';
+$tip ??= null;
 $library = App\Models\Media::query()
     ->orderByRaw('case when `folder` = '.App\Core\DB::pdo()->quote((string) $folder).' then 0 else 1 end')
     ->latest()->orderByDesc('id')->limit(60)->get();
@@ -21,7 +22,7 @@ $fieldError = error($name);
     <?php endif ?>
     <input id="f-<?= e($name) ?>" type="file" name="<?= e($name) ?>" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="f-<?= e($name) ?>-hint<?= $fieldError ? ' f-'.e($name).'-error' : '' ?>"<?= $fieldError ? ' aria-invalid="true"' : '' ?>
         class="block w-full text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-navy file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-navy-700">
-    <p id="f-<?= e($name) ?>-hint" class="form-hint">Upload a new picture (JPG, PNG or WebP, up to <?= e(App\Services\ImageUploader::maxLabel()) ?>; large photos are shrunk automatically and added to the media library), or choose one already in the library below. Use only images the centre owns or has licensed.</p>
+    <p id="f-<?= e($name) ?>-hint" class="form-hint">Upload a new picture (JPG, PNG or WebP, up to <?= e(App\Services\ImageUploader::maxLabel()) ?>; large photos are shrunk automatically and added to the media library), or choose one already in the library below. Use only images the centre owns or has licensed.<?php if ($tip): ?> <strong><?= e($tip) ?></strong><?php endif ?></p>
     <?php if ($fieldError): ?><p id="f-<?= e($name) ?>-error" class="form-error"><?= icon('alert', 'mt-0.5 h-4 w-4 shrink-0') ?> <?= e($fieldError) ?></p><?php endif ?>
 
     <?php if ($library !== []): ?>

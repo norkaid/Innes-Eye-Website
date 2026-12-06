@@ -26,6 +26,8 @@ class OrderStatusChanged extends Notification
     public static function text(Order $o, string $business): ?string
     {
         return match ($o->status) {
+            OrderStatus::Processing => "{$business}: we are preparing your order {$o->reference}. We will text you again when it is "
+                .($o->fulfilment === 'delivery' ? 'on its way.' : 'ready to collect.'),
             OrderStatus::ReadyForPickup => "{$business}: your order {$o->reference} is ready to collect at ".($o->pickupBranch?->name ?? 'the branch').'.',
             OrderStatus::OutForDelivery => "{$business}: your order {$o->reference} is on its way to you.",
             OrderStatus::Completed => "{$business}: your order {$o->reference} is complete. Thank you!",

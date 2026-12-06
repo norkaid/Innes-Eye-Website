@@ -15,12 +15,12 @@
         </div>
         <?= component('components/form/textarea', ['name' => 'short_description', 'label' => 'Short description', 'rows' => 2, 'attrs' => 'maxlength="300"', 'value' => $product->short_description]) ?>
         <?= component('components/form/textarea', ['name' => 'description', 'label' => 'Full description', 'rows' => 6, 'value' => $product->description]) ?>
-        <?= component('components/admin/image-field', ['current' => $product->image_path, 'folder' => 'products']) ?>
+        <?= component('components/admin/image-field', ['current' => $product->image_path, 'folder' => 'products', 'tip' => 'For a sharp product page, use a photo at least 1500 pixels wide on a plain light background.']) ?>
     </div>
     <div class="space-y-6">
         <div class="card space-y-4 p-6">
             <h2 class="font-semibold">Publishing</h2>
-            <?= component('components/form/checkbox', ['name' => 'is_published', 'label' => 'Published in the catalogue', 'checked' => (bool) $product->is_published]) ?>
+            <?= component('components/form/checkbox', ['name' => 'is_published', 'label' => 'Published in the catalogue', 'checked' => (bool) $product->is_published, 'hint' => 'Ticked: shown on the website. Unticked: saved as a draft that only staff can see.']) ?>
             <?= component('components/form/select', ['name' => 'availability_status', 'label' => 'Availability label', 'required' => true, 'options' => App\Enums\ProductAvailability::options(), 'value' => $product->availability_status, 'hint' => 'Shown when the product is not sold online.']) ?>
             <?= component('components/form/input', ['name' => 'price', 'type' => 'number', 'attrs' => 'step="0.01" min="0"', 'label' => 'Price (GH₵)', 'value' => $product->getRaw('price'), 'hint' => 'Leave blank unless the centre has approved a price. Required to sell online.']) ?>
         </div>

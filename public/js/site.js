@@ -19,6 +19,35 @@
         if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn);
     }
 
+    // ---------------------------------------------------------------- forms that must be sent only once
+    // <form data-once data-once-label="Opening payment page…">: after the first submit the submit button is
+    // disabled and relabelled, so a second tap while the server talks to Paystack cannot create a duplicate
+    // booking or order. Re-enabled when the page is shown again (browser back from Paystack).
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form.matches || !form.matches('form[data-once]') || e.defaultPrevented) return;
+        if (form.getAttribute('data-sending') === '1') { e.preventDefault(); return; }
+        form.setAttribute('data-sending', '1');
+        var label = form.getAttribute('data-once-label') || 'Please wait…';
+        form.querySelectorAll('button[type="submit"]').forEach(function (b) {
+            b.setAttribute('data-once-html', b.innerHTML);
+            b.setAttribute('aria-disabled', 'true');
+            b.textContent = label;
+            // Disable after this tick so the button's own name/value is still sent with the form.
+            setTimeout(function () { b.disabled = true; }, 0);
+        });
+    });
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-once][data-sending="1"]').forEach(function (form) {
+            form.removeAttribute('data-sending');
+            form.querySelectorAll('button[data-once-html]').forEach(function (b) {
+                b.innerHTML = b.getAttribute('data-once-html');
+                b.disabled = false;
+                b.removeAttribute('aria-disabled');
+            });
+        });
+    });
+
     ready(function () {
         // ------------------------------------------------------------ header
         var header = document.querySelector('.ie-header');

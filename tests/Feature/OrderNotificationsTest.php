@@ -38,6 +38,21 @@ class OrderNotificationsTest extends TestCase
         $this->assertTrue(AccountNotification::query()->where('user_id', $customer->id)->whereLike('body', '%ready to collect%')->exists(), 'Expected an account notification.');
     }
 
+    public function test_being_prepared_sends_an_sms_through_arkesel(): void
+    {
+        Http::fake(['sms.arkesel.com/*' => Http::response(['status' => 'success'])]);
+        Config::set('services.sms.driver', 'arkesel');
+        Config::set('services.sms.arkesel_key', 'k');
+        $order = new Order(['customer_name' => 'Ama', 'customer_email' => 'ama@example.com', 'customer_phone' => '0241234567', 'fulfilment' => 'pickup']);
+        $order->forceFill(['reference' => Order::newReference(), 'subtotal' => 100, 'total' => 100, 'status' => OrderStatus::Paid, 'payment_status' => 'paid'])->save();
+
+        $this->actingAs($this->staff('receptionist'))->patch("/admin/orders/{$order->reference}", ['status' => 'processing', 'notify' => '1'])->assertSessionHasNoErrors();
+
+        $this->assertTrue(Http::assertSent(fn (array $r) => str_contains((string) ($r['data']['message'] ?? ''), 'preparing your order '.$order->reference)
+            && ($r['data']['recipients'] ?? null) === ['233241234567']), 'Expected a "being prepared" SMS to the customer.');
+        $this->assertDatabaseHas('notification_deliveries', ['notification_type' => 'OrderStatusSms', 'channel' => 'sms', 'status' => 'sent']);
+    }
+
     public function test_customer_preferences_turn_off_order_email_and_sms(): void
     {
         Http::fake(['sms.arkesel.com/*' => Http::response(['status' => 'success'])]);

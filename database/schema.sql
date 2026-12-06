@@ -140,7 +140,7 @@ CREATE TABLE product_categories (
     KEY product_categories_is_active_index (is_active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE products (
+CREATE TABLE innes_products (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     product_category_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(150) NOT NULL,
@@ -237,7 +237,7 @@ CREATE TABLE enquiries (
     KEY enquiries_status_index (status),
     KEY enquiries_created_at_index (created_at),
     CONSTRAINT enquiries_user_id_foreign FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
-    CONSTRAINT enquiries_product_id_foreign FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE SET NULL,
+    CONSTRAINT enquiries_product_id_foreign FOREIGN KEY (product_id) REFERENCES innes_products (id) ON DELETE SET NULL,
     CONSTRAINT enquiries_assigned_to_foreign FOREIGN KEY (assigned_to) REFERENCES users (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -380,7 +380,7 @@ CREATE TABLE team_members (
     KEY team_members_display_order_index (display_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE orders (
+CREATE TABLE innes_orders (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     reference VARCHAR(20) NOT NULL,
     user_id BIGINT UNSIGNED NULL,
@@ -424,8 +424,8 @@ CREATE TABLE order_items (
     line_total DECIMAL(10,2) NOT NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
-    CONSTRAINT order_items_order_id_foreign FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
-    CONSTRAINT order_items_product_id_foreign FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE SET NULL
+    CONSTRAINT order_items_order_id_foreign FOREIGN KEY (order_id) REFERENCES innes_orders (id) ON DELETE CASCADE,
+    CONSTRAINT order_items_product_id_foreign FOREIGN KEY (product_id) REFERENCES innes_products (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- One row per Paystack transaction attempt. Card details never reach this system.

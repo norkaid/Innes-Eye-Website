@@ -46,7 +46,7 @@ $filtered = $q !== '' || $branch;
                     <?= component('components/service-card', ['service' => $service, 'heading' => 'h2', 'delay' => ($i++ % 3) * 0.08]) ?>
                 <?php endforeach ?>
             </div>
-            <div style="margin-top:56px"><?= $services->links() ?></div>
+            <?= $services->links() ?>
         <?php else: ?>
             <div class="ie-empty">
                 <h2 class="ie-h3">No services found</h2>

@@ -4,10 +4,13 @@ namespace App\Controllers\Public;
 
 use App\Core\App;
 use App\Core\Date;
+use App\Core\DB;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\ValidationException;
 use App\Exceptions\PaymentGatewayException;
+use App\Enums\AppointmentStatus;
+use App\Models\Appointment;
 use App\Models\Branch;
 use App\Models\Service;
 use App\Services\AppointmentService;
@@ -92,7 +95,22 @@ class AppointmentController
 
     public function store(Request $request): Response
     {
-        $result = $this->appointments->createRequest($this->validatedAppointment($request), auth_user());
+        $data = $this->validatedAppointment($request);
+
+        // A second tap on "Continue to pay deposit" (or a refresh) while the first request is still opening
+        // Paystack used to create a duplicate request each time; the customer then paid one copy while staff
+        // saw the others as unpaid. The same person asking for the same slot again re-uses their open request.
+        // GET_LOCK serialises near-simultaneous submissions so both cannot pass the check at once.
+        $lock = 'innes-book-'.sha1(implode('|', [$data['customer_email'], $data['branch_id'], $data['service_id'], $data['requested_date'], $data['requested_time']]));
+        DB::scalar('SELECT GET_LOCK(?, 15)', [$lock]);
+        try {
+            $existing = $this->openDuplicate($data);
+            $result = $existing
+                ? ['appointment' => $existing, 'acknowledged' => true]
+                : $this->appointments->createRequest($data, auth_user());
+        } finally {
+            DB::scalar('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
 
         // Only the reference is passed on – never the internal ID or customer details.
         $appointment = $result['appointment'];
@@ -111,6 +129,21 @@ class AppointmentController
             ->with('appointment_reference', $appointment->reference_code)
             ->with('appointment_acknowledged', $result['acknowledged'])
             ->with('appointment_payment', $payable ? ['url' => $appointment->paymentUrl(), 'amount' => (float) $appointment->amount_due] : null);
+    }
+
+    /** The same customer's still-open request for the same branch, service and time, made in the last 2 hours. */
+    private function openDuplicate(array $data): ?Appointment
+    {
+        return Appointment::query()
+            ->where('customer_email', $data['customer_email'])
+            ->where('branch_id', (int) $data['branch_id'])
+            ->where('service_id', (int) $data['service_id'])
+            ->where('requested_date', $data['requested_date'])
+            ->where('requested_time', $data['requested_time'].':00')
+            ->whereIn('status', [AppointmentStatus::Pending->value, AppointmentStatus::Confirmed->value])
+            ->where('created_at', '>=', Date::now()->subHours(2)->toDateTimeString())
+            ->orderByDesc('id')
+            ->first();
     }
 
     public function received(Request $request): string

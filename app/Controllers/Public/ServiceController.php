@@ -27,7 +27,7 @@ class ServiceController
                 'EXISTS (SELECT 1 FROM branch_service bs WHERE bs.service_id = services.id AND bs.branch_id = ?)',
                 [$branch->id]
             ))
-            ->paginate(12);
+            ->paginate(3);
 
         return view('public/services/index', compact('services', 'branches', 'branch', 'q'));
     }

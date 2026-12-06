@@ -109,9 +109,9 @@ class ReportController
             $enquiriesByStatus[$s->label()] = (int) ($eCounts[$s->value] ?? 0);
         }
 
-        $productEnquiries = DB::table('enquiries')->join('products', 'products.id', '=', 'enquiries.product_id')
+        $productEnquiries = DB::table('enquiries')->join('innes_products', 'innes_products.id', '=', 'enquiries.product_id')
             ->whereBetween('enquiries.created_at', $range)
-            ->selectRaw('`products`.`name` AS `label`, COUNT(*) AS `total`')->groupBy('products.name')->orderByRaw('`total` DESC')->limit(15)->get();
+            ->selectRaw('`innes_products`.`name` AS `label`, COUNT(*) AS `total`')->groupBy('innes_products.name')->orderByRaw('`total` DESC')->limit(15)->get();
 
         foreach ([$byBranch, $byService, $productEnquiries] as $list) {
             foreach ($list as $row) {

@@ -1,9 +1,12 @@
 <?php
 /**
  * Product page (Jimmy Fairly style): tall stacked pictures on the left, sticky panel on the right with name, price,
- * availability, the add-to-cart form (or an enquiry button) and underlined tabs. Related products below.
+ * availability, the add-to-cart form (or an enquiry button) and underlined tabs.
  *
- * @var App\Models\Product $product @var list<App\Models\Product> $related
+ * Below the product, a strip of the other products' pictures scrolls by itself from left to right. On large screens
+ * the product area is shortened so the strip is visible without scrolling.
+ *
+ * @var App\Models\Product $product @var list<App\Models\Product> $others
  */
 $category = $product->category;
 $canBuy = $product->canBeBought();
@@ -19,14 +22,26 @@ $isLens = $category->slug === 'lenses' || str_contains(strtolower((string) $cate
 $deliveryOn = app(App\Services\ShopService::class)->deliveryEnabled();
 $status = $product->availability_status instanceof BackedEnum ? $product->availability_status : null;
 $chip = $status ? ['teal' => ' ie-chip--ok', 'amber' => ' ie-chip--warn'][$status->tone()] ?? '' : '';
+
+// Auto-scrolling strip: one "set" repeats the other products until it is wider than a large screen (~10 tiles);
+// the set is printed twice and the track slides by half its width, so the loop has no visible jump.
+$others ??= [];
+$stripReps = $others ? max(1, (int) ceil(10 / count($others))) : 0;
+$stripSet = [];
+for ($r = 0; $r < $stripReps; $r++) {
+    foreach ($others as $o) {
+        $stripSet[] = $o;
+    }
+}
+$stripSeconds = max(20, count($stripSet) * 4);
 ?>
-<div class="ie-pdp">
+<div class="ie-pdp<?= $others ? ' ie-pdp--with-strip' : '' ?>">
     <div class="ie-pdp__gallery">
         <figure class="is-product">
             <?= img_tag($main, '', '(min-width: 900px) 50vw, 100vw', false) ?>
         </figure>
         <?php foreach ($lifestyle as $pic): ?>
-            <figure><?= img_tag($pic, '', '(min-width: 900px) 50vw, 100vw') ?></figure>
+            <figure class="ie-pdp__extra"><?= img_tag($pic, '', '(min-width: 900px) 50vw, 100vw') ?></figure>
         <?php endforeach ?>
     </div>
 
@@ -115,19 +130,26 @@ $chip = $status ? ['teal' => ' ie-chip--ok', 'amber' => ' ie-chip--warn'][$statu
     </div>
 </div>
 
-<?php if ($related): ?>
-    <section class="ie-section" aria-labelledby="related-heading">
-        <div class="ie-container">
-            <div class="ie-head" data-reveal>
-                <div>
-                    <p class="ie-eyebrow"><?= e($category->name) ?></p>
-                    <h2 id="related-heading" class="ie-h2">More in <?= e($category->name) ?></h2>
-                </div>
-                <a href="<?= e(route('products.index', ['category' => $category->slug])) ?>" class="ie-btn ie-btn--ghost">View all <?= $arrow ?></a>
-            </div>
-            <div class="ie-pgrid ie-pgrid--4">
-                <?php foreach ($related as $p): ?><?= component('components/product-card', ['product' => $p]) ?><?php endforeach ?>
-            </div>
+<?php if ($others): ?>
+    <section class="ie-strip" aria-labelledby="strip-heading" style="--ie-strip-dur: <?= (int) $stripSeconds ?>s">
+        <div class="ie-strip__head">
+            <h2 id="strip-heading" class="ie-eyebrow">More from our collection</h2>
+            <a href="<?= e(route('products.index')) ?>" class="ie-strip__all">View all <?= $arrow ?></a>
+        </div>
+        <div class="ie-strip__viewport">
+            <ul class="ie-strip__track">
+                <?php foreach ([false, true] as $clone): ?>
+                    <?php foreach ($stripSet as $k => $o): $pic = picture($o->image_path, '', 'frames', $o->id); $hidden = $clone || $k >= count($others); ?>
+                        <li class="ie-strip__tile<?= $hidden ? ' is-clone' : '' ?>"<?= $hidden ? ' aria-hidden="true"' : '' ?>>
+                            <a href="<?= e(route('products.show', $o->slug)) ?>" class="ie-strip__item"<?= $hidden ? ' tabindex="-1"' : '' ?>>
+                                <span class="ie-strip__img"><?= img_tag(['url' => $pic['url'], 'alt' => '', 'srcset' => $pic['srcset']], '', '200px') ?></span>
+                                <span class="ie-strip__name"><?= e($o->name) ?></span>
+                                <span class="ie-strip__price"><?= $o->price !== null ? e(App\Services\ShopService::money($o->price)) : 'Ask in branch' ?></span>
+                            </a>
+                        </li>
+                    <?php endforeach ?>
+                <?php endforeach ?>
+            </ul>
         </div>
     </section>
 <?php endif ?>

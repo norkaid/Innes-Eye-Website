@@ -35,7 +35,7 @@ class ProductController
     public function create(): string
     {
         return view('admin/products/form', [
-            'product' => new Product(['availability_status' => ProductAvailability::Available, 'is_purchasable' => true]),
+            'product' => new Product(['availability_status' => ProductAvailability::Available, 'is_purchasable' => true, 'is_published' => true]),
             'categories' => ProductCategory::query()->orderBy('name')->pluck('name', 'id'),
         ]);
     }
@@ -48,7 +48,9 @@ class ProductController
         $product->save();
         $this->audit->log('product.created', $product, ['name' => $product->name]);
 
-        return redirect_route('admin.products.index')->with('success', "Product \"{$product->name}\" created.");
+        return redirect_route('admin.products.index')->with('success', $product->is_published
+            ? "Product \"{$product->name}\" created and published on the website."
+            : "Product \"{$product->name}\" saved as a draft. Tick \"Published in the catalogue\" to show it on the website.");
     }
 
     public function edit(Request $request, string $product): string
@@ -65,7 +67,9 @@ class ProductController
         $product->save();
         $this->audit->log('product.updated', $product, ['name' => $product->name, 'published' => $product->is_published]);
 
-        return redirect_route('admin.products.index')->with('success', "Product \"{$product->name}\" saved.");
+        return redirect_route('admin.products.index')->with('success', $product->is_published
+            ? "Product \"{$product->name}\" saved and shown on the website."
+            : "Product \"{$product->name}\" saved as a draft (not on the website).");
     }
 
     public function destroy(Request $request, string $product): Response
@@ -92,7 +96,7 @@ class ProductController
     {
         $data = validate($request, [
             'name' => ['required', 'string', 'max:150'],
-            'slug' => ['nullable', 'string', 'max:170', 'alpha_dash', 'unique:products,slug,'.($product?->id ?? 'NULL')],
+            'slug' => ['nullable', 'string', 'max:170', 'alpha_dash', 'unique:innes_products,slug,'.($product?->id ?? 'NULL')],
             'product_category_id' => ['required', 'integer', 'exists:product_categories,id'],
             'brand' => ['nullable', 'string', 'max:120'],
             'short_description' => ['nullable', 'string', 'max:300'],

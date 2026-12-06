@@ -50,7 +50,15 @@ class ContentTransfer
 
     private const SOFT_DELETES = ['branches', 'services', 'products', 'health_articles'];
 
+    /** Export-file section names whose database table has a different name. */
+    private const TABLES = ['products' => 'innes_products'];
+
     public function __construct(private Settings $settings) {}
+
+    private static function tableFor(string $section): string
+    {
+        return self::TABLES[$section] ?? $section;
+    }
 
     /**
      * Collects all website content.
@@ -288,7 +296,7 @@ class ContentTransfer
     /** @return list<object> rows that are not archived */
     private function liveRows(string $table): array
     {
-        $q = DB::table($table)->orderBy('id');
+        $q = DB::table(self::tableFor($table))->orderBy('id');
         if (in_array($table, self::SOFT_DELETES, true)) {
             $q->whereNull('deleted_at');
         }
@@ -386,14 +394,14 @@ class ContentTransfer
             $values['deleted_at'] = null;
         }
 
-        $existing = DB::table($table)->where('slug', $slug)->value('id');
+        $existing = DB::table(self::tableFor($table))->where('slug', $slug)->value('id');
         if ($existing) {
-            DB::table($table)->where('id', $existing)->update($values);
+            DB::table(self::tableFor($table))->where('id', $existing)->update($values);
 
             return [(int) $existing, false];
         }
 
-        return [DB::table($table)->insertGetId($values + ['slug' => $slug, 'created_at' => Date::now()]), true];
+        return [DB::table(self::tableFor($table))->insertGetId($values + ['slug' => $slug, 'created_at' => Date::now()]), true];
     }
 
     private function updateOrInsert(string $table, array $match, array $values): void

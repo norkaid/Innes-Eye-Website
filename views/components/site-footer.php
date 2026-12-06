@@ -7,7 +7,7 @@ $email = settings()->get('contact_email');
     <div class="ie-container">
         <div class="ie-footer__top">
             <div>
-                <a href="<?= e(route('home')) ?>" class="ie-header__logo"><?= component('components/brand') ?></a>
+                <a href="<?= e(route('home')) ?>" class="ie-header__logo"><?= component('components/brand', ['light' => true]) ?></a>
                 <p class="ie-footer__note"><?= e(settings()->get('tagline')) ?>. Information on this website is general guidance and not a substitute for a professional eye examination.</p>
             </div>
             <div>

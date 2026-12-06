@@ -1,0 +1,113 @@
+/*
+ * Innes Eye – staff dashboard theme. Loaded after app.css and site.css on admin pages only.
+ *
+ * The admin views are written with the Tailwind utilities in app.css. Tailwind v4 reads every colour,
+ * font and radius from CSS variables, so remapping those variables here gives the whole dashboard the
+ * public site's palette and type (site.css tokens) without editing each view. The shared component
+ * classes (.card, .btn-*, .form-*, .table-admin) are then restyled to match their public "ie-" twins.
+ */
+
+/* ------------------------------------------------------------------ tokens: Tailwind → public design system */
+:root {
+    --font-sans: var(--ie-font);
+    --font-display: var(--ie-font);
+    --font-mono: var(--ie-mono);
+
+    --color-navy: var(--ie-ink);          /* headings, strong text, dark buttons */
+    --color-navy-700: var(--ie-night-2);
+    --color-navy-50: var(--ie-chalk);     /* page background, table heads */
+    --color-teal: var(--ie-accent);
+    --color-teal-700: var(--ie-accent-2);
+    --color-teal-50: var(--ie-accent-soft);
+    --color-slate: var(--ie-muted);
+    --color-sky: var(--ie-accent-soft);
+    --color-sand: var(--ie-warm);
+
+    --radius-md: var(--ie-radius);
+    --radius-lg: var(--ie-radius);
+    --radius-2xl: 10px;
+    --radius-3xl: 14px;
+}
+
+/* ------------------------------------------------------------------ page */
+.ie-admin { background: var(--ie-chalk); }
+.ie-admin body { background: var(--ie-chalk); color: var(--ie-ink); font-size: 15px; line-height: 1.55; }
+.ie-admin strong, .ie-admin b { font-weight: 600; }
+
+/* Sidebar: the public site's dark sections (statement band, footer) */
+.ie-admin__side { background: var(--ie-night) !important; border-right: 1px solid rgba(255,255,255,.06); }
+.ie-admin__side .ie-admin__group {
+    font-family: var(--ie-mono); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase;
+    color: rgba(255,255,255,.45); display: flex; align-items: center; gap: 8px;
+}
+.ie-admin__side .ie-admin__group::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--ie-accent); opacity: .9; }
+.ie-admin__nav a { border-radius: var(--ie-radius) !important; font-weight: 400 !important; font-size: 14.5px !important; color: rgba(255,255,255,.72) !important; transition: background-color .2s, color .2s; }
+.ie-admin__nav a:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+.ie-admin__nav a[aria-current="page"] { background: #fff !important; color: var(--ie-ink) !important; font-weight: 500 !important; }
+.ie-admin__nav a[aria-current="page"] svg { color: var(--ie-accent); }
+
+/* Top bar: like the public header (white, hairline, blurred) */
+.ie-admin__top { background: rgba(255,255,255,.9) !important; backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--ie-line) !important; min-height: 64px; }
+.ie-admin__top .ie-admin__who { color: var(--ie-muted); font-size: 14px; }
+.ie-admin__top .ie-admin__who strong { color: var(--ie-ink); font-weight: 500; }
+.ie-admin__top .ie-admin__role { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; margin-left: 8px; border-radius: 999px; background: var(--ie-accent-soft); color: var(--ie-accent-2); font-size: 12.5px; font-weight: 500; }
+
+/* Page heading: eyebrow + light display type, as on public section heads */
+.ie-admin__head { margin-bottom: 28px !important; padding-bottom: 22px; border-bottom: 1px solid var(--ie-line); }
+.ie-admin__crumb { font-family: var(--ie-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ie-muted); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 12px !important; }
+.ie-admin__crumb::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ie-accent); }
+.ie-admin__crumb a { color: var(--ie-muted) !important; text-decoration: none; }
+.ie-admin__crumb a:hover { color: var(--ie-ink) !important; }
+.ie-admin__title { font-family: var(--ie-font) !important; font-size: clamp(28px, 2.6vw, 40px) !important; font-weight: 300 !important; letter-spacing: -0.03em; line-height: 1.1 !important; color: var(--ie-ink); }
+
+/* Headings inside pages (views use font-display + bold): lighter, like the public site */
+.ie-admin main .font-display { font-family: var(--ie-font); letter-spacing: -0.02em; }
+.ie-admin main h2.font-display, .ie-admin main h2.font-semibold, .ie-admin main .card h2 { font-weight: 500; letter-spacing: -0.01em; }
+.ie-admin main .font-bold.font-display { font-weight: 400; }
+
+/* ------------------------------------------------------------------ cards: public .ie-panel */
+.ie-admin .card { background: #fff; border: 1px solid var(--ie-line); border-radius: 10px; box-shadow: none; }
+.ie-admin a.card:hover, .ie-admin .card a.block:hover { border-color: var(--ie-line-2); }
+
+/* ------------------------------------------------------------------ buttons: public .ie-btn */
+.ie-admin .btn-primary, .ie-admin .btn-secondary, .ie-admin .btn-navy, .ie-admin .btn-danger {
+    min-height: 42px; padding: 0 18px; border-radius: var(--ie-radius); border: 1px solid transparent;
+    font-family: var(--ie-font); font-size: 14.5px; font-weight: 500; letter-spacing: -0.005em; gap: 8px;
+    transition: background-color .2s var(--ie-ease), border-color .2s var(--ie-ease), color .2s var(--ie-ease);
+}
+.ie-admin .btn-primary { background: var(--ie-accent); border-color: var(--ie-accent); color: #fff !important; }
+.ie-admin .btn-primary:hover { background: var(--ie-accent-2); border-color: var(--ie-accent-2); }
+.ie-admin .btn-navy { background: var(--ie-ink); border-color: var(--ie-ink); color: #fff !important; }
+.ie-admin .btn-navy:hover { background: var(--ie-ink-2); border-color: var(--ie-ink-2); }
+.ie-admin .btn-secondary { background: #fff; border-color: var(--ie-line-2); color: var(--ie-ink) !important; }
+.ie-admin .btn-secondary:hover { background: var(--ie-chalk); border-color: var(--ie-ink); }
+.ie-admin .btn-danger { background: #fff; border-color: rgba(180,35,24,.45); color: var(--ie-danger) !important; }
+.ie-admin .btn-danger:hover { background: #fdf1f0; border-color: var(--ie-danger); }
+.ie-admin .btn-sm { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+.ie-admin .btn-text { color: var(--ie-accent) !important; font-weight: 500; }
+.ie-admin .btn-primary svg, .ie-admin .btn-secondary svg, .ie-admin .btn-navy svg, .ie-admin .btn-danger svg { width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------------ forms: same as public pages (.ie-body .form-*) */
+.ie-admin .form-input { min-height: 44px; border-radius: var(--ie-radius); font-size: 15px; }
+.ie-admin select.form-input { padding-right: 36px; }
+.ie-admin .form-label { font-weight: 500; }
+.ie-admin input[type="checkbox"], .ie-admin input[type="radio"] { accent-color: var(--ie-accent); }
+
+/* ------------------------------------------------------------------ tables: mono uppercase heads, hairlines */
+.ie-admin .table-admin th {
+    background: var(--ie-chalk); color: var(--ie-muted); font-family: var(--ie-mono); font-weight: 400;
+    font-size: 11px; letter-spacing: .1em; border-bottom: 1px solid var(--ie-line);
+}
+.ie-admin .table-admin td { color: var(--ie-ink-2); border-top: 1px solid var(--ie-line); }
+.ie-admin .table-admin tbody tr { transition: background-color .15s; }
+.ie-admin .table-admin tbody tr:hover { background: #fafafb; }
+.ie-admin .table-admin td a:not([class*="btn"]) { font-weight: 500; }
+.ie-admin .divide-y > * + * { border-color: var(--ie-line) !important; }
+
+/* Links in body text */
+/* site.css makes links inherit the text colour; in the dashboard keep them visibly clickable (teal). */
+.ie-admin main a:not([class*="btn"]):not(.card):not(.block):not(.no-underline) { color: var(--ie-accent-2); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ie-admin main a:not([class*="btn"]):not(.card):not(.block):not(.no-underline):hover { color: var(--ie-ink); }
+
+/* Alerts / flash messages and pagination: softer corners like public notes */
+.ie-admin [role="alert"], .ie-admin [role="status"].flex { border-radius: var(--ie-radius) !important; }

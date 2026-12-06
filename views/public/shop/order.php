@@ -23,7 +23,7 @@ $chip = function ($status): string {
             <div class="ie-note ie-receipt__block">
                 <h2 class="ie-h4">Payment needed: <?= e(ShopService::money($order->total)) ?></h2>
                 <p style="margin-top:6px">Your order is saved but not paid yet. It will be prepared once payment is received.</p>
-                <form method="POST" action="<?= e(signed_route('shop.orders.pay', $order->reference)) ?>" style="margin-top:16px"><?= csrf_field() ?><button class="ie-btn ie-btn--square" type="submit"><?= icon('card', 'h-4 w-4') ?> Pay with Paystack</button></form>
+                <form method="POST" action="<?= e(signed_route('shop.orders.pay', $order->reference)) ?>" style="margin-top:16px" data-once data-once-label="Opening payment page…"><?= csrf_field() ?><button class="ie-btn ie-btn--square" type="submit"><?= icon('card', 'h-4 w-4') ?> Pay with Paystack</button></form>
             </div>
         <?php elseif ($order->payment_status === PaymentStatus::Paid): ?>
             <div class="ie-note ie-note--accent ie-receipt__block" role="status">

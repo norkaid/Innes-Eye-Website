@@ -119,6 +119,32 @@ class PublicSiteTest extends TestCase
         $this->get('/health-resources?category='.$cat->slug)->assertSee('Kids Vision')->assertDontSee('Dry Eyes');
     }
 
+    public function test_product_page_shows_a_strip_of_the_other_products(): void
+    {
+        $cat = Factory::category();
+        $current = Factory::product(['product_category_id' => $cat->id, 'name' => 'Current Frame']);
+        $other = Factory::product(['product_category_id' => $cat->id, 'name' => 'Other Frame']);
+        Factory::product(['product_category_id' => $cat->id, 'name' => 'Hidden Frame', 'is_published' => false]);
+
+        $html = $this->get('/products/'.$current->slug)->assertOk()
+            ->assertSee('More from our collection')
+            ->assertSee('class="ie-strip__name">Other Frame<', false)
+            ->assertSee('href="'.route('products.show', $other->slug).'" class="ie-strip__item"', false)
+            ->assertDontSee('class="ie-strip__name">Current Frame<', false)
+            ->assertDontSee('Hidden Frame')
+            ->content();
+        // The first copy of each product is a real link; the repeats that make the loop seamless are hidden from screen readers.
+        $this->assertSame(1, substr_count($html, '<li class="ie-strip__tile">'));
+        $this->assertTrue(substr_count($html, 'ie-strip__tile is-clone" aria-hidden="true"') > 1, 'Expected hidden repeats for the seamless loop.');
+    }
+
+    public function test_password_pages_load_the_show_password_button(): void
+    {
+        $this->get('/login')->assertOk()->assertSee('type="password"', false)->assertSee('js/password-toggle.js', false);
+        $this->get('/register')->assertOk()->assertSee('js/password-toggle.js', false);
+        $this->assertTrue(is_file(dirname(__DIR__, 2).'/public/js/password-toggle.js'), 'Missing public/js/password-toggle.js');
+    }
+
     public function test_products_are_paginated(): void
     {
         $cat = Factory::category();
@@ -126,8 +152,23 @@ class PublicSiteTest extends TestCase
             Factory::product(['product_category_id' => $cat->id]);
         }
 
-        $this->get('/products')->assertSee('Showing 1–12 of 15')->assertSee('aria-label="Pagination"', false);
-        $this->get('/products?page=2')->assertOk()->assertSee('Showing 13–15 of 15');
+        // 3 per page (one row of the 3-column grid); 15 products make 5 pages.
+        $this->get('/products')->assertSee('Showing <strong>1–3</strong> of <strong>15</strong>', false)->assertSee('aria-label="Pagination"', false)
+            ->assertSee('aria-label="Go to page 5"', false)->assertSee('rel="next"', false);
+        $this->get('/products?page=2')->assertOk()->assertSee('Showing <strong>4–6</strong> of <strong>15</strong>', false)->assertSee('rel="prev"', false);
+        $this->get('/products?page=5')->assertOk()->assertSee('Showing <strong>13–15</strong> of <strong>15</strong>', false);
+        // Page links keep the chosen category.
+        $this->get('/products?category='.$cat->slug)->assertSee('category='.$cat->slug.'&amp;page=2', false);
+    }
+
+    public function test_services_are_paginated(): void
+    {
+        for ($i = 0; $i < 7; $i++) {
+            Factory::service();
+        }
+
+        $this->get('/services')->assertOk()->assertSee('Showing <strong>1–3</strong> of <strong>7</strong>', false)->assertSee('aria-label="Go to page 2"', false);
+        $this->get('/services?page=3')->assertOk()->assertSee('Showing <strong>7–7</strong> of <strong>7</strong>', false);
     }
 
     public function test_purchasable_product_shows_cart_button_only_when_it_can_be_bought(): void

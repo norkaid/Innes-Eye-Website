@@ -66,7 +66,7 @@ function url(string $path = ''): string
 function asset(string $path): string
 {
     $file = BASE_PATH.'/public/'.ltrim($path, '/');
-    $version = preg_match('/\.(css|js)$/', $path) && is_file($file) ? '?v='.filemtime($file) : '';
+    $version = preg_match('/\.(css|js|ico|png|svg)$/', $path) && is_file($file) ? '?v='.filemtime($file) : '';
 
     return url($path).$version;
 }

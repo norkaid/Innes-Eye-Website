@@ -95,7 +95,7 @@ class AdminContentTest extends TestCase
         $huge = $this->fakeImage('huge.jpg');
         $huge->size = 11000 * 1024;
         $this->actingAs($admin)->post('/admin/products', $base + ['image' => $huge])->assertSessionHasErrors('image');
-        $this->assertDatabaseCount('products', 0);
+        $this->assertDatabaseCount('innes_products', 0);
 
         $this->actingAs($admin)->post('/admin/products', $base + ['image' => $this->fakeImage('ok.png', 400, 300, 'png')])->assertSessionHasNoErrors();
         $path = Product::query()->firstOrFail()->image_path;
@@ -188,5 +188,12 @@ class AdminContentTest extends TestCase
             $this->actingAs($admin)->get($url)->assertOk();
         }
         $this->actingAs($admin)->get('/admin/article-categories')->assertRedirect('/admin/articles');
+    }
+
+    public function test_new_product_form_is_published_by_default(): void
+    {
+        Factory::category(); // the form only appears once a category exists
+        $html = $this->actingAs($this->staff('content-manager'))->get('/admin/products/create')->assertOk()->content();
+        $this->assertTrue((bool) preg_match('/name="is_published"[^>]*checked/s', $html), 'The "Published in the catalogue" box should start ticked.');
     }
 }

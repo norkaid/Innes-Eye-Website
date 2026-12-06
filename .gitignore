@@ -9,3 +9,5 @@ Thumbs.db
 !/storage/*/.gitkeep
 /.idea
 /.vscode
+access.txt
+admin-login.txt

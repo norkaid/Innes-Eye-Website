@@ -24,7 +24,7 @@ foreach ($branches as $b) {
     <?php if (! $options): ?>
         <?= component('components/alert', ['type' => 'warning', 'title' => 'Ordering is paused', 'slot' => 'Pickup and delivery are both switched off at the moment. Please contact us to order.']) ?>
     <?php else: ?>
-        <form method="POST" action="<?= e(route('shop.checkout.store')) ?>" class="ie-split ie-checkout" novalidate>
+        <form method="POST" action="<?= e(route('shop.checkout.store')) ?>" class="ie-split ie-checkout" novalidate data-once data-once-label="Opening payment page…">
             <?= csrf_field() ?>
             <?= component('components/form/honeypot') ?>
             <div class="ie-checkout__main">

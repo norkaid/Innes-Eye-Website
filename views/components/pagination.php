@@ -1,29 +1,34 @@
-<?php /** Data: $paginator (App\Core\Paginator). */ ?>
+<?php
+/**
+ * Page links for a list: "Showing 1–7 of 20", Previous, 1 2 3 … , Next. Data: $paginator (App\Core\Paginator).
+ * Styled by .ie-pager in site.css (loaded on public and admin pages). Links keep the current filters.
+ */
+?>
 <?php if ($paginator->hasPages()): ?>
-    <nav role="navigation" aria-label="Pagination" class="mt-10 flex flex-wrap items-center justify-between gap-4">
-        <p class="text-sm">Showing <?= $paginator->firstItem() ?>–<?= $paginator->lastItem() ?> of <?= $paginator->total() ?></p>
-        <ul class="flex flex-wrap items-center gap-1">
+    <nav role="navigation" aria-label="Pagination" class="ie-pager">
+        <p class="ie-pager__info">Showing <strong><?= $paginator->firstItem() ?>–<?= $paginator->lastItem() ?></strong> of <strong><?= $paginator->total() ?></strong></p>
+        <ul class="ie-pager__list">
             <li>
                 <?php if ($paginator->onFirstPage()): ?>
-                    <span class="inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm text-slate/50" aria-disabled="true"><?= icon('chevron-left', 'h-4 w-4') ?> Previous</span>
+                    <span class="ie-pager__step" aria-disabled="true"><?= icon('chevron-left', '') ?> <span>Previous</span></span>
                 <?php else: ?>
-                    <a href="<?= e($paginator->previousPageUrl()) ?>" rel="prev" class="inline-flex h-10 items-center gap-1 rounded-md border border-navy/15 px-3 text-sm font-semibold no-underline hover:bg-sky"><?= icon('chevron-left', 'h-4 w-4') ?> Previous</a>
+                    <a href="<?= e($paginator->previousPageUrl()) ?>" rel="prev" class="ie-pager__step"><?= icon('chevron-left', '') ?> <span>Previous</span></a>
                 <?php endif ?>
             </li>
             <?php foreach ($paginator->elements() as $page): ?>
                 <?php if ($page === '...'): ?>
-                    <li><span class="px-2">…</span></li>
+                    <li><span class="ie-pager__gap" aria-hidden="true">…</span></li>
                 <?php elseif ($page === $paginator->currentPage): ?>
-                    <li><span aria-current="page" class="inline-flex h-10 min-w-10 items-center justify-center rounded-md bg-navy px-3 text-sm font-semibold text-white"><?= $page ?></span></li>
+                    <li><span class="ie-pager__num is-current" aria-current="page" aria-label="Page <?= $page ?>, current page"><?= $page ?></span></li>
                 <?php else: ?>
-                    <li><a href="<?= e($paginator->url($page)) ?>" class="inline-flex h-10 min-w-10 items-center justify-center rounded-md border border-navy/15 px-3 text-sm font-semibold no-underline hover:bg-sky" aria-label="Go to page <?= $page ?>"><?= $page ?></a></li>
+                    <li><a href="<?= e($paginator->url($page)) ?>" class="ie-pager__num" aria-label="Go to page <?= $page ?>"><?= $page ?></a></li>
                 <?php endif ?>
             <?php endforeach ?>
             <li>
                 <?php if ($paginator->hasMorePages()): ?>
-                    <a href="<?= e($paginator->nextPageUrl()) ?>" rel="next" class="inline-flex h-10 items-center gap-1 rounded-md border border-navy/15 px-3 text-sm font-semibold no-underline hover:bg-sky">Next <?= icon('chevron-right', 'h-4 w-4') ?></a>
+                    <a href="<?= e($paginator->nextPageUrl()) ?>" rel="next" class="ie-pager__step"><span>Next</span> <?= icon('chevron-right', '') ?></a>
                 <?php else: ?>
-                    <span class="inline-flex h-10 items-center gap-1 rounded-md px-3 text-sm text-slate/50" aria-disabled="true">Next <?= icon('chevron-right', 'h-4 w-4') ?></span>
+                    <span class="ie-pager__step" aria-disabled="true"><span>Next</span> <?= icon('chevron-right', '') ?></span>
                 <?php endif ?>
             </li>
         </ul>

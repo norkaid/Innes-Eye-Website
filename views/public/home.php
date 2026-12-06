@@ -67,7 +67,9 @@ $serviceIcons = ['eye', 'search', 'glasses', 'calendar', 'users', 'info'];
             <?php if ($services): ?>
                 <div class="ie-grid ie-grid-3">
                     <?php foreach (array_slice($services, 0, 6) as $i => $service): ?>
-                        <article class="ie-card ie-card--tall" data-reveal style="--d:<?= ($i % 3) * 0.08 ?>s">
+                        <?php $servicePic = picture($service->image_path, '', 'exam', (int) $service->id) ?>
+                        <article class="ie-card ie-card--tall ie-card--photo" data-reveal style="--d:<?= ($i % 3) * 0.08 ?>s">
+                            <div class="ie-card__bg" aria-hidden="true"><?= img_tag(['url' => $servicePic['url'], 'alt' => '', 'srcset' => $servicePic['srcset']], '', '(min-width: 900px) 33vw, 100vw') ?></div>
                             <?= icon($serviceIcons[$i % count($serviceIcons)], 'ie-card__icon') ?>
                             <div class="ie-card__body">
                                 <h3 class="ie-h3"><a href="<?= e(route('services.show', $service->slug)) ?>" class="ie-stretch" style="text-decoration:none"><?= e($service->name) ?></a></h3>
@@ -222,26 +224,49 @@ $serviceIcons = ['eye', 'search', 'glasses', 'calendar', 'users', 'info'];
     <?php endif ?>
 
     <?php /* ---------------------------------------------------------------- stats + CTA */ ?>
-    <section class="ie-section ie-mesh ie-grain" aria-labelledby="cta-heading">
+    <?php
+    $ctaPics = [
+        picture(null, '', 'exam', 3),    // eye doctor discussing results with a patient
+        picture(null, '', 'store', 0),   // choosing glasses from a display wall
+        picture(null, '', 'people', 0),  // smiling optometrist
+    ];
+    $ctaFacts = [
+        ['clock', $site->int('slot_duration_minutes').' min', 'for a standard appointment slot'],
+        ['map-pin', (string) (int) $branchCount, ($branchCount === 1 ? 'branch' : 'branches').' you can book online'],
+        $depositsOn && $charges['deposit'] > 0
+            ? ['card', App\Services\ShopService::money($charges['deposit']), 'deposit to secure a standard consultation; the rest is paid at the clinic']
+            : ['calendar', $site->int('booking_window_days').' days', 'ahead you can request an appointment'],
+    ];
+    ?>
+    <section class="ie-section ie-cta2" aria-labelledby="cta-heading">
         <div class="ie-container">
-            <div class="ie-head" style="margin-bottom:0">
-                <div>
+            <div class="ie-cta2__panel ie-mesh ie-grain">
+                <div class="ie-cta2__copy" data-reveal>
+                    <p class="ie-eyebrow ie-eyebrow--light">Book your visit</p>
                     <h2 id="cta-heading" class="ie-h1">Ready when you are.</h2>
-                    <p class="ie-lead" style="color:rgba(255,255,255,.85);margin-top:20px;max-width:560px">Request an appointment in a few minutes. We review every request and confirm the time with you.</p>
+                    <p class="ie-cta2__lead">Request an appointment in a few minutes. We review every request and confirm the time with you.</p>
+                    <div class="ie-row ie-cta2__actions">
+                        <a href="<?= e(route('appointments.create')) ?>" class="ie-btn ie-btn--light ie-btn--lg">Book Appointment <?= $arrow ?></a>
+                        <a href="<?= e(route('contact')) ?>" class="ie-btn ie-btn--glass ie-btn--lg">Contact us</a>
+                    </div>
+                    <ul class="ie-cta2__facts">
+                        <?php foreach ($ctaFacts as $i => [$ic, $value, $label]): ?>
+                            <li data-reveal style="--d:<?= 0.1 + $i * 0.08 ?>s">
+                                <span class="ie-cta2__icon"><?= icon($ic, '') ?></span>
+                                <span><strong><?= e($value) ?></strong><small><?= e($label) ?></small></span>
+                            </li>
+                        <?php endforeach ?>
+                    </ul>
                 </div>
-                <div class="ie-row">
-                    <a href="<?= e(route('appointments.create')) ?>" class="ie-btn ie-btn--light ie-btn--lg">Book Appointment <?= $arrow ?></a>
-                    <a href="<?= e(route('contact')) ?>" class="ie-btn ie-btn--glass ie-btn--lg">Contact us</a>
+                <div class="ie-cta2__media" aria-hidden="true">
+                    <figure class="ie-cta2__img ie-cta2__img--main" data-reveal><?= img_tag($ctaPics[0], '', '(min-width: 1024px) 30vw, 90vw') ?></figure>
+                    <figure class="ie-cta2__img ie-cta2__img--top" data-reveal style="--d:.12s"><?= img_tag($ctaPics[1], '', '(min-width: 1024px) 18vw, 45vw') ?></figure>
+                    <figure class="ie-cta2__img ie-cta2__img--bottom" data-reveal style="--d:.24s"><?= img_tag($ctaPics[2], '', '(min-width: 1024px) 18vw, 45vw') ?></figure>
+                    <div class="ie-cta2__badge" data-reveal style="--d:.36s">
+                        <span class="ie-cta2__badge-icon"><?= icon('check', '') ?></span>
+                        <span><strong>Every request reviewed</strong><small>We confirm by SMS or email</small></span>
+                    </div>
                 </div>
-            </div>
-            <div class="ie-stats">
-                <div class="ie-stat" data-reveal><strong><?= $site->int('slot_duration_minutes') ?> min</strong><span>for a standard appointment slot</span></div>
-                <div class="ie-stat" data-reveal style="--d:.1s"><strong><?= (int) $branchCount ?></strong><span><?= $branchCount === 1 ? 'branch' : 'branches' ?> you can book online</span></div>
-                <?php if ($depositsOn && $charges['deposit'] > 0): ?>
-                    <div class="ie-stat" data-reveal style="--d:.2s"><strong><?= e(App\Services\ShopService::money($charges['deposit'])) ?></strong><span>deposit to secure a standard consultation; the rest is paid at the clinic</span></div>
-                <?php else: ?>
-                    <div class="ie-stat" data-reveal style="--d:.2s"><strong><?= $site->int('booking_window_days') ?> days</strong><span>ahead you can request an appointment</span></div>
-                <?php endif ?>
             </div>
         </div>
     </section>

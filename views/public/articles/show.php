@@ -4,6 +4,7 @@ $this->layout('layouts/public', ['title' => $article->title, 'description' => $a
 $pic = picture($article->featured_image_path, '', 'exam', (int) $article->id + 2);
 $arrow = '<svg class="ie-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 ?>
+<div class="ie-dark">
 <article>
     <header class="ie-pagehead">
         <div class="ie-container ie-narrow">
@@ -66,3 +67,4 @@ $arrow = '<svg class="ie-arrow" viewBox="0 0 24 24" fill="none" stroke="currentC
         </div>
     </section>
 <?php endif ?>
+</div>

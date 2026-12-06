@@ -13,7 +13,7 @@ class ProductController
     public function index(Request $request): string
     {
         $counts = [];
-        foreach (DB::table('products')->selectRaw('product_category_id, COUNT(*) AS total')->where('is_published', 1)->whereNull('deleted_at')->groupBy('product_category_id')->get() as $row) {
+        foreach (DB::table('innes_products')->selectRaw('product_category_id, COUNT(*) AS total')->where('is_published', 1)->whereNull('deleted_at')->groupBy('product_category_id')->get() as $row) {
             $counts[(int) $row->product_category_id] = (int) $row->total;
         }
         $categories = ProductCategory::query()->active()->orderBy('display_order')->orderBy('name')->get();
@@ -31,7 +31,7 @@ class ProductController
             ->when($category, fn (QueryBuilder $query) => $query->where('product_category_id', $category->id))
             ->search($q !== '' ? $q : null)
             ->orderBy('name')
-            ->paginate(12);
+            ->paginate(3);
 
         return view('public/products/index', compact('products', 'categories', 'category', 'q'));
     }
@@ -39,10 +39,9 @@ class ProductController
     public function show(Request $request, string $slug): string
     {
         $product = Product::query()->published()->where('slug', $slug)->firstOrFail();
-        $related = Product::query()->published()
-            ->where('product_category_id', $product->product_category_id)
-            ->where('id', '!=', $product->id)->limit(4)->get();
+        // Pictures for the auto-scrolling strip under the product: every other published product.
+        $others = Product::query()->published()->where('id', '!=', $product->id)->orderBy('name')->limit(20)->get();
 
-        return view('public/products/show', compact('product', 'related'));
+        return view('public/products/show', compact('product', 'others'));
     }
 }

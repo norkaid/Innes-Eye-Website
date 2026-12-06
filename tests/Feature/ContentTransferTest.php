@@ -37,7 +37,7 @@ class ContentTransferTest extends TestCase
     /** Simulates moving the file to a fresh site: empties the content tables. */
     private function wipeContent(): void
     {
-        foreach (['branch_service', 'branch_opening_hours', 'products', 'product_categories', 'services', 'branches', 'health_articles', 'article_categories', 'media_contents', 'media', 'business_settings'] as $table) {
+        foreach (['branch_service', 'branch_opening_hours', 'innes_products', 'product_categories', 'services', 'branches', 'health_articles', 'article_categories', 'media_contents', 'media', 'business_settings'] as $table) {
             DB::table($table)->delete();
         }
         app(Settings::class)->flush();

@@ -200,7 +200,7 @@ class PaymentsTest extends TestCase
         // An unticked checkbox sends a hidden "0": that is not acceptance.
         $this->checkout(['accept_terms' => '0'])->assertSessionHasErrors(['accept_terms']);
         $this->checkout(['fulfilment' => 'delivery'])->assertSessionHasErrors('fulfilment'); // delivery is off by default
-        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('innes_orders', 0);
     }
 
     public function test_delivery_fee_is_added_when_delivery_is_enabled(): void

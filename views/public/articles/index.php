@@ -6,6 +6,7 @@
  */
 $this->layout('layouts/public', ['title' => 'Eye-health resources', 'description' => 'Eye-care tips and information from '.$site->get('business_name').'.']);
 ?>
+<div class="ie-dark">
 <?= component('components/page-header', [
     'title' => 'Eye-health resources',
     'eyebrow' => 'Learn',
@@ -41,3 +42,4 @@ $this->layout('layouts/public', ['title' => 'Eye-health resources', 'description
         <?php endif ?>
     </div>
 </section>
+</div>

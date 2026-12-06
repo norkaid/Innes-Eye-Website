@@ -200,6 +200,25 @@ class AppointmentBookingTest extends TestCase
         $this->post('/appointments', $this->bookingPayload($branch, $service, ['requested_time' => '15:00']))->assertStatus(429);
     }
 
+    public function test_repeated_submission_of_the_same_request_does_not_create_duplicates(): void
+    {
+        // Regression: tapping "Continue to pay deposit" several times created one request per tap; the customer
+        // paid the last copy while staff saw the others as unpaid.
+        $this->freezeMonday();
+        [$branch, $service] = $this->branchWithService();
+
+        $this->post('/appointments', $this->bookingPayload($branch, $service))->assertRedirect('/appointments/received');
+        $this->post('/appointments', $this->bookingPayload($branch, $service))->assertRedirect('/appointments/received');
+        $this->post('/appointments', $this->bookingPayload($branch, $service, ['customer_email' => 'AMA@example.com ']))->assertRedirect('/appointments/received');
+        $appointment = $this->soleAppointment();
+        $this->get('/appointments/received')->assertSee($appointment->reference_code);
+
+        // A different time, or a different person, is still a separate request.
+        $this->post('/appointments', $this->bookingPayload($branch, $service, ['requested_time' => '11:00']));
+        $this->post('/appointments', $this->bookingPayload($branch, $service, ['customer_email' => 'kofi@example.com']));
+        $this->assertDatabaseCount('appointments', 3);
+    }
+
     public function test_signed_in_customer_request_is_linked_to_account(): void
     {
         $this->freezeMonday();

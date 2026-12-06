@@ -78,7 +78,7 @@ $fieldErrors = errors();
 <div x-data="bookingSteps(<?= $js($config) ?>)" x-cloak>
     <div class="ie-progress" aria-hidden="true"><span :style="'width:' + progress"></span></div>
 
-    <form method="POST" action="<?= e(route('appointments.store')) ?>" novalidate class="ie-container ie-book">
+    <form method="POST" action="<?= e(route('appointments.store')) ?>" novalidate class="ie-container ie-book" data-once data-once-label="<?= $depositsOn ? 'Opening payment page…' : 'Sending your request…' ?>">
         <?= csrf_field() ?>
         <?= component('components/form/honeypot') ?>
         <input type="hidden" name="branch_id" :value="branch" value="<?= e($config['branch']) ?>">

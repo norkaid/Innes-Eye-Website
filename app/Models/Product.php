@@ -13,7 +13,7 @@ class Product extends Model
 {
     use HasSlug;
 
-    protected static string $table = 'products';
+    protected static string $table = 'innes_products';
 
     protected static bool $softDeletes = true;
 
@@ -44,8 +44,8 @@ class Product extends Model
     /** Published products in an active category. */
     public static function scopePublished(QueryBuilder $q): QueryBuilder
     {
-        return $q->where('products.is_published', 1)
-            ->whereRaw('EXISTS (SELECT 1 FROM product_categories pc WHERE pc.id = products.product_category_id AND pc.is_active = 1)');
+        return $q->where('innes_products.is_published', 1)
+            ->whereRaw('EXISTS (SELECT 1 FROM product_categories pc WHERE pc.id = innes_products.product_category_id AND pc.is_active = 1)');
     }
 
     public static function scopeSearch(QueryBuilder $q, ?string $term): QueryBuilder

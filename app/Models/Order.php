@@ -18,7 +18,7 @@ class Order extends Model implements Payable
 {
     public const REFERENCE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-    protected static string $table = 'orders';
+    protected static string $table = 'innes_orders';
 
     protected static array $fillable = ['customer_name', 'customer_email', 'customer_phone', 'fulfilment', 'pickup_branch_id', 'delivery_address', 'customer_note'];
 

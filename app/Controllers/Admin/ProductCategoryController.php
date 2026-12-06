@@ -16,7 +16,7 @@ class ProductCategoryController
     public function index(): string
     {
         $counts = [];
-        foreach (DB::select('SELECT product_category_id, COUNT(*) AS total FROM products WHERE deleted_at IS NULL GROUP BY product_category_id') as $row) {
+        foreach (DB::select('SELECT product_category_id, COUNT(*) AS total FROM innes_products WHERE deleted_at IS NULL GROUP BY product_category_id') as $row) {
             $counts[(int) $row->product_category_id] = (int) $row->total;
         }
 
