@@ -9,7 +9,7 @@ files to any PHP host, fill in `.env` and run three commands.
 
 | Document | What it covers |
 |---|---|
-| [docs/DEPLOY_HOSTINGER.md](docs/DEPLOY_HOSTINGER.md) | Putting the site live on Hostinger, step by step |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Putting the site live on any PHP + MySQL host, step by step |
 | [docs/DEVELOPING.md](docs/DEVELOPING.md) | How the code is organised and how to change it |
 | [docs/UI.md](docs/UI.md) | The public website's design system and the sites it is modelled on |
 
@@ -29,8 +29,10 @@ commands below (macOS: `/Applications/XAMPP/xamppfiles/bin/php`, Windows: `C:\xa
    php bin/innes key:generate
    php bin/innes migrate
    php bin/innes db:seed
-   php -S localhost:8000 server.php
+   php -S localhost:8000 -t public server.php
    ```
+
+   Keep `-t public` in the last command: without it the pages load with no styling.
 
 4. Open http://localhost:8000. The staff dashboard is at http://localhost:8000/admin.
 
@@ -131,7 +133,7 @@ ARKESEL_API_KEY=...
 
 MAIL_MAILER=smtp
 MAIL_SCHEME=smtps
-MAIL_HOST=smtp.hostinger.com
+MAIL_HOST=smtp.your-mail-provider.com   # e.g. smtp.gmail.com with MAIL_PORT=465
 MAIL_PORT=465
 MAIL_USERNAME=no-reply@your-domain.com
 MAIL_PASSWORD=...
@@ -149,6 +151,19 @@ Upload pictures in **Admin → Media library** (JPG, PNG or WebP up to 10 MB). T
 ## Backups
 
 Back up the MySQL database daily (phpMyAdmin → Export, or `mysqldump`) and keep a private copy of `.env`.
+
+## Updating the live site
+
+The live server does not update itself when you push to GitHub. After pushing, on the server run:
+
+```bash
+cd ~/innes-app        # the folder the site was installed in
+git pull
+php bin/innes migrate
+```
+
+or upload the changed files by SFTP / the host's file manager and then run `php bin/innes migrate`.
+See [docs/DEPLOY.md](docs/DEPLOY.md) for the first installation.
 
 ## Hosting notes
 

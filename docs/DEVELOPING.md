@@ -9,7 +9,7 @@ so templates keep the same HTML and Tailwind classes as the Laravel Blade views.
 | Path | What |
 |---|---|
 | `public/index.php` | Front controller. Only `public/` is reachable from the web |
-| `server.php` | Router for `php -S localhost:8000 server.php` (local use) |
+| `server.php` | Router for `php -S localhost:8000 -t public server.php` (local use) |
 | `app/bootstrap.php` | Autoloader (`App\` → `app/`, `Tests\` → `tests/`, `Database\Seeds\` → `database/seeds/`), `.env`, config |
 | `app/helpers.php` | Global helpers: `config() env() app() request() session() e() url() asset() route() signed_route() view() component() icon() redirect() redirect_route() back() back_url() abort() abort_if() abort_unless() csrf_field() method_field() old() has_old_input() errors() error() auth_user() can() settings() validate() data_get() now() today() money() filled() blank()` |
 | `app/Core/` | Framework: `App` (kernel), `Router`/`Route`, `Request`, `Response`, `Session`, `Auth`, `Middleware`, `Validator`, `ValidationException`, `HttpException`, `View`, `Paginator`, `DB`, `QueryBuilder`, `Model`, `Date`, `Str`, `Crypt`, `Url` (signed links), `RateLimiter`, `Http` (cURL client), `Log`, `Container`, `Migrator` |
@@ -32,7 +32,7 @@ so templates keep the same HTML and Tailwind classes as the Laravel Blade views.
 ```bash
 PHP=/Applications/XAMPP/xamppfiles/bin/php
 $PHP bin/innes migrate && $PHP bin/innes db:seed
-$PHP -S localhost:8000 server.php
+$PHP -S localhost:8000 -t public server.php
 DB_TEST_DATABASE=innes_test_x $PHP bin/test            # all tests
 DB_TEST_DATABASE=innes_test_x $PHP bin/test Contact    # tests whose Class::method contains "Contact"
 ```

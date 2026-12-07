@@ -2,7 +2,7 @@
 
 /*
  * Router for PHP's built-in web server (local use only):
- *   php -S localhost:8000 server.php
+ *   php -S localhost:8000 -t public server.php
  * Serves files from public/ directly and everything else through public/index.php.
  */
 

@@ -20,14 +20,14 @@ class KeyGenerate extends Command
             return 1;
         }
         $contents = (string) file_get_contents($file);
-        if (preg_match('/^APP_KEY=(.+)$/m', $contents) && ! $this->option('force')) {
+        if (preg_match('/^APP_KEY=[^\s#]/m', $contents) && ! $this->option('force')) {
             $this->warn('APP_KEY is already set. Changing it signs everyone out and breaks links already sent. Use --force to replace it.');
 
             return 0;
         }
         $key = Crypt::generateKey();
-        $contents = preg_match('/^APP_KEY=.*$/m', $contents)
-            ? (string) preg_replace('/^APP_KEY=.*$/m', 'APP_KEY='.$key, $contents)
+        $contents = preg_match('/^APP_KEY=[^\r\n]*/m', $contents)
+            ? (string) preg_replace('/^APP_KEY=[^\r\n]*/m', 'APP_KEY='.$key, $contents)
             : "APP_KEY={$key}\n".$contents;
         file_put_contents($file, $contents);
         $this->info('APP_KEY created.');

@@ -3,7 +3,7 @@
 <?php if ($problems): ?>
     <?= component('components/alert', ['type' => 'error', 'title' => 'Uploads are limited by this server\'s PHP settings', 'class' => 'mb-6', 'slot' =>
         '<ul class="mt-1 list-disc space-y-1 pl-5">'.implode('', array_map(fn ($p) => '<li>'.e($p).'</li>', $problems)).'</ul>'
-        .'<p class="mt-2">After saving the file, restart the site: stop it (Ctrl+C) and start it again with <code>php -S localhost:8000 server.php</code>, or restart Apache in the XAMPP control panel. On Hostinger, change these in hPanel → Advanced → PHP Configuration → PHP options.</p>']) ?>
+        .'<p class="mt-2">After saving the file, restart the site: stop it (Ctrl+C) and start it again with <code>php -S localhost:8000 -t public server.php</code>, or restart Apache in the XAMPP control panel. On a live server, change these in the host's PHP options (control panel or php.ini).</p>']) ?>
 <?php endif ?>
 <form method="POST" action="<?= e(route('admin.media.store')) ?>" enctype="multipart/form-data" class="card mb-6 space-y-4 p-6" novalidate>
     <?= csrf_field() ?>

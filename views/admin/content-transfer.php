@@ -46,7 +46,7 @@
             <label for="f-file" class="form-label">Export file</label>
             <input id="f-file" type="file" name="file" accept=".gz,.json,application/gzip,application/json" required
                 class="block w-full text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-navy file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-navy-700">
-            <p class="form-hint">This server accepts files up to <?= e(ini_get('upload_max_filesize')) ?>. For bigger files use the command <code>php bin/innes import-content</code> (see the Hostinger guide).</p>
+            <p class="form-hint">This server accepts files up to <?= e(ini_get('upload_max_filesize')) ?>. For bigger files use the command <code>php bin/innes import-content</code> (see docs/DEPLOY.md).</p>
             <?php if ($err = error('file')): ?><p class="form-error"><?= icon('alert', 'mt-0.5 h-4 w-4 shrink-0') ?> <?= e($err) ?></p><?php endif ?>
         </div>
         <?= component('components/form/checkbox', ['name' => 'confirm', 'label' => 'I understand that matching items on this site will be overwritten']) ?>
