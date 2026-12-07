@@ -16,7 +16,7 @@ $accountUrl = $user ? ($user->isStaff() ? route('admin.dashboard') : ($unread ? 
 $accountLabel = $user ? ($user->isStaff() ? 'Dashboard' : 'My account') : 'Sign in';
 ?>
 <?= component('components/demo-banner') ?>
-<header class="ie-header<?= ! empty($overHero) ? ' ie-header--over' : '' ?>" x-data="{ open: false }" @keydown.escape.window="open = false">
+<header class="ie-header<?= ! empty($overHero) ? ' ie-header--over' : '' ?>" x-data="{ open: false }" :class="{ 'is-menu-open': open }" @keydown.escape.window="open = false; document.body.classList.remove('ie-lock')">
     <div class="ie-container ie-header__in">
         <a href="<?= e(route('home')) ?>" class="ie-header__logo" aria-label="<?= e(settings()->get('business_name')) ?> – home">
             <?= component('components/brand') ?>
@@ -46,11 +46,11 @@ $accountLabel = $user ? ($user->isStaff() ? 'Dashboard' : 'My account') : 'Sign 
             <button type="button" class="ie-icon-btn" @click="open = false; document.body.classList.remove('ie-lock')"><?= icon('x', 'h-6 w-6') ?><span class="ie-sr">Close menu</span></button>
         </div>
         <nav aria-label="Mobile">
-            <a href="<?= e(route('home')) ?>">Home <?= icon('arrow-right', 'h-5 w-5') ?></a>
+            <a href="<?= e(route('home')) ?>">Home</a>
             <?php foreach ($nav as $item): ?>
-                <a href="<?= e(route($item['route'])) ?>" <?= request()->routeIs($item['match']) ? 'aria-current="page"' : '' ?>><?= e($item['label']) ?> <?= icon('arrow-right', 'h-5 w-5') ?></a>
+                <a href="<?= e(route($item['route'])) ?>" <?= request()->routeIs($item['match']) ? 'aria-current="page"' : '' ?>><?= e($item['label']) ?></a>
             <?php endforeach ?>
-            <a href="<?= e($accountUrl) ?>"><?= e($accountLabel) ?> <?= icon('arrow-right', 'h-5 w-5') ?></a>
+            <a href="<?= e($accountUrl) ?>"><?= e($accountLabel) ?></a>
         </nav>
         <a href="<?= e(route('appointments.create')) ?>" class="ie-btn ie-btn--accent ie-btn--lg ie-btn--block">Book Appointment</a>
     </div>
