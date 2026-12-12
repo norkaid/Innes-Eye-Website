@@ -35,8 +35,9 @@ $email = settings()->get('contact_email');
                     <?php if ($phone): ?><li><a href="tel:<?= e(preg_replace('/[^+\d]/', '', $phone)) ?>"><?= e($phone) ?></a></li><?php endif ?>
                     <?php if ($email): ?><li><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif ?>
                     <li><a href="<?= e(route('contact')) ?>">Send us a message</a></li>
-                    <?php if ($fb = settings()->get('facebook_url')): ?><li><a href="<?= e($fb) ?>" rel="noopener" target="_blank">Facebook</a></li><?php endif ?>
-                    <?php if ($ig = settings()->get('instagram_url')): ?><li><a href="<?= e($ig) ?>" rel="noopener" target="_blank">Instagram</a></li><?php endif ?>
+                    <?php /* Same tab on purpose: the browser's Back button then returns visitors to the site. */ ?>
+                    <?php if ($fb = settings()->get('facebook_url')): ?><li><a href="<?= e($fb) ?>" rel="noopener">Facebook</a></li><?php endif ?>
+                    <?php if ($ig = settings()->get('instagram_url')): ?><li><a href="<?= e($ig) ?>" rel="noopener">Instagram</a></li><?php endif ?>
                 </ul>
             </div>
         </div>
